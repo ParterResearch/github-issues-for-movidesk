@@ -31,6 +31,9 @@ jobs:
       - name: Format
         run: uv run black --check .
 
+      - name: Unit tests
+        run: uv run python -m unittest discover -s tests -t .
+
   gitleaks:
     runs-on: ubuntu-latest
     permissions:
