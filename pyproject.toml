@@ -1,0 +1,28 @@
+[project]
+name = "github-issues-for-movidesk"
+version = "0.1.0"
+description = "GitHub Action that mirrors GitHub issues into Movidesk tickets"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
+# The action runs on the standard library only; nothing is installed in
+# the image.
+dependencies = []
+
+[dependency-groups]
+dev = ["black", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.black]
+line-length = 79
+target-version = ["py313"]
+
+[tool.ruff]
+line-length = 79
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "S", "B"]
+
