@@ -11,3 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Project scaffolding: dev tools, CI with lint, format and secret scanning,
   Dependabot and the security policy.
+- Push side of the mirror: issues become Movidesk tickets and milestones
+  become parent tickets; comments, labels, titles, closing and reopening
+  follow. Issues with the bug label become incidents, also when the label
+  comes later.
+- Inputs for every account-specific value and the `language` input (`en`,
+  `pt-BR`) for the texts written in tickets and comments.
+- HTTP client that keeps the Movidesk token out of every error message,
+  network failures included.
