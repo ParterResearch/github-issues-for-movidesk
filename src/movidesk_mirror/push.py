@@ -18,6 +18,9 @@ from movidesk_mirror.messages import text
 
 BOT_LOGIN = "github-actions[bot]"
 MARKER = re.compile(r"<!-- movidesk:(\d+) -->")
+# The whole link comment: one visible line ending in "#<ticket>" and the
+# marker with the same ticket, in any language.
+LINK = re.compile(r"[^\n]*#(\d+)\n\n<!-- movidesk:\1 -->")
 MILESTONE_TAG = "milestone"
 
 # Movidesk action types: internal actions are visible only to the team,
@@ -167,13 +170,16 @@ def link_parent(ticket_id, parent_id, movidesk):
 def find_ticket(comments):
     """The ticket of an issue, read from the bot comment.
 
-    Only markers written by the bot count: anyone can comment the same
-    text, and that must not point the issue to another ticket.
+    Only a bot comment that is exactly a link comment counts. Anyone can
+    comment the same text, and other workflows or Movidesk actions brought
+    back by the bot may quote a marker; none of them may point the issue
+    to another ticket.
     """
     for comment in comments:
         if comment["user"]["login"] != BOT_LOGIN:
             continue
-        match = MARKER.search(comment["body"] or "")
+        body = (comment["body"] or "").replace("\r\n", "\n").strip()
+        match = LINK.fullmatch(body)
         if match:
             return int(match.group(1))
     return None

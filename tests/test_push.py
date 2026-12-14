@@ -646,6 +646,37 @@ class FindTicketTest(unittest.TestCase):
         self.assertIsNone(push.find_ticket([forged]))
         self.assertEqual(push.find_ticket([forged, linked_comment(2)]), 2)
 
+    def test_bot_comment_quoting_a_marker_is_not_a_link(self):
+        # Another workflow, or a Movidesk action brought back to the issue,
+        # may quote a marker inside a longer bot comment.
+        quoted = {
+            "body": "> Ticket no Movidesk: #1\n>\n> <!-- movidesk:1 -->",
+            "user": {"login": push.BOT_LOGIN},
+        }
+        trailing = {
+            "body": push.link_comment(1, CONFIG) + "\n\nmore text",
+            "user": {"login": push.BOT_LOGIN},
+        }
+        mismatched = {
+            "body": "Movidesk ticket: #2\n\n<!-- movidesk:1 -->",
+            "user": {"login": push.BOT_LOGIN},
+        }
+
+        for comment in (quoted, trailing, mismatched):
+            with self.subTest(body=comment["body"]):
+                self.assertIsNone(push.find_ticket([comment]))
+        self.assertEqual(
+            push.find_ticket([quoted, trailing, linked_comment(3)]), 3
+        )
+
+    def test_link_comment_with_windows_line_breaks(self):
+        comment = {
+            "body": "Movidesk ticket: #4\r\n\r\n<!-- movidesk:4 -->",
+            "user": {"login": push.BOT_LOGIN},
+        }
+
+        self.assertEqual(push.find_ticket([comment]), 4)
+
 
 if __name__ == "__main__":
     unittest.main()
