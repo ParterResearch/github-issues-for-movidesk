@@ -1,6 +1,6 @@
 # Python 3.13.18 on Debian trixie (slim), pinned by digest. Dependabot
 # proposes the new digest when the image changes.
-FROM python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+FROM python:3.15.3-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
 
 # The action uses only the standard library: nothing is installed.
 # PYTHONSAFEPATH: the runner sets the working directory to the checkout
