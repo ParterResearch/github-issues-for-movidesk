@@ -67,8 +67,10 @@ def posted_actions(comments):
 
 def defuse(value):
     """Movidesk text that cannot notify anyone on GitHub: a zero-width
-    space after each @ keeps the text readable and stops the mention."""
-    return value.replace("@", "@\u200b")
+    space after each @ keeps the text readable and stops the mention.
+    Escaping & first keeps character references such as &#64; literal,
+    so they cannot render as a new @."""
+    return value.replace("&", "&amp;").replace("@", "@\u200b")
 
 
 def action_comment(ticket_id, action, config):

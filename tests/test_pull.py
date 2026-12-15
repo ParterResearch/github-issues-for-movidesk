@@ -183,6 +183,18 @@ class ActionsTest(unittest.TestCase):
         self.assertIn("> Ping @\u200boctocat", comment)
         self.assertIn("**Jane @\u200badmins**", comment)
 
+    def test_character_references_stay_literal(self):
+        github = FakeGitHub({9: open_issue()}, {9: linked()})
+        text = "&#64;a &#x40;b &commat;c &amp;#64;d R&D"
+
+        run(github, [make_ticket(actions=[make_action(2, text=text)])])
+
+        (comment,) = posted(github)
+        self.assertIn(
+            "> &amp;#64;a &amp;#x40;b &amp;commat;c &amp;amp;#64;d R&amp;D",
+            comment,
+        )
+
     def test_author_name_stays_on_one_line(self):
         github = FakeGitHub({9: open_issue()}, {9: linked()})
         action = make_action(2)
