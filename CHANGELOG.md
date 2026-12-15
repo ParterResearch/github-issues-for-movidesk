@@ -24,3 +24,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `lookback-hours` input sets the window read on each run.
 - `include-internal-actions` input, off by default, so internal Movidesk
   actions stay out of public issues unless a repository asks for them.
+  Deleted actions never come back, and mentions in Movidesk text do not
+  notify GitHub users.
