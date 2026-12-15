@@ -1,0 +1,4 @@
+# The image only needs the package.
+*
+!src/
+**/__pycache__
