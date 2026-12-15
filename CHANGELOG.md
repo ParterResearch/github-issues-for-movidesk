@@ -19,3 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pt-BR`) for the texts written in tickets and comments.
 - HTTP client that keeps the Movidesk token out of every error message,
   network failures included.
+
+### Security
+
+- Crafted issue text no longer stalls the Markdown converter. Lines
+  longer than 2,000 characters are kept as escaped text, without
+  formatting.
