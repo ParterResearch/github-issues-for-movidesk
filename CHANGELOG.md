@@ -25,3 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Crafted issue text no longer stalls the Markdown converter. Lines
   longer than 2,000 characters are kept as escaped text, without
   formatting.
+- Pull side of the mirror: Movidesk actions become issue comments, and
+  the ticket status closes or reopens the issue or the milestone. The
+  `lookback-hours` input sets the window read on each run.
+- `include-internal-actions` input, off by default, so internal Movidesk
+  actions stay out of public issues unless a repository asks for them.
+  Deleted actions never come back, and mentions in Movidesk text do not
+  notify GitHub users.
