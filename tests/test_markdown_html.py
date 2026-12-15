@@ -1,6 +1,7 @@
+import time
 import unittest
 
-from movidesk_mirror.markdown_html import to_html
+from movidesk_mirror.markdown_html import MAX_INLINE, to_html
 
 
 class ToHtmlTest(unittest.TestCase):
@@ -15,6 +16,33 @@ class ToHtmlTest(unittest.TestCase):
             to_html("## Context\nText."),
             "<p><strong>Context</strong></p><p>Text.</p>",
         )
+
+    def test_heading_closing_marks_need_a_space(self):
+        self.assertEqual(
+            to_html("# Title ##"), "<p><strong>Title</strong></p>"
+        )
+        self.assertEqual(to_html("# C#"), "<p><strong>C#</strong></p>")
+
+    def test_long_line_is_escaped_without_formatting(self):
+        line = "**bold** <b>x</b> " + "a" * MAX_INLINE
+
+        self.assertEqual(
+            to_html(line),
+            f"<p>**bold** &lt;b&gt;x&lt;/b&gt; {'a' * MAX_INLINE}</p>",
+        )
+
+    def test_crafted_bodies_convert_quickly(self):
+        # Each of these took from 9 to 14 s before the fix.
+        bodies = {
+            "heading": "# a" + " " * 2000 + "b",
+            "italic": "*a " * 21000,
+            "link": "[" * 64000,
+        }
+        for name, body in bodies.items():
+            with self.subTest(name=name):
+                started = time.perf_counter()
+                to_html(body)
+                self.assertLess(time.perf_counter() - started, 1)
 
     def test_bullet_list(self):
         self.assertEqual(

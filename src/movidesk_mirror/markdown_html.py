@@ -14,7 +14,7 @@ import re
 
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 FENCE = re.compile(r"^\s*```")
-HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
+HEADING = re.compile(r"^#{1,6}\s+(\S.*)$")
 LIST_ITEM = re.compile(r"^\s*(?:([-*+])|\d+[.)])\s+(.*)$")
 TASK = re.compile(r"^\[([ xX])\]\s+")
 QUOTE = re.compile(r"^>\s?(.*)$")
@@ -25,10 +25,16 @@ URL = re.compile(r"https?://[^\s<]+[^\s<.,;:!?)\]]")
 BOLD = re.compile(r"\*\*(?=\S)(.+?)(?<=\S)\*\*")
 ITALIC = re.compile(r"(?<![*\w])\*(?=\S)(.+?)(?<=\S)\*(?![*\w])")
 PLACEHOLDER = re.compile(r"\x00(\d+)\x00")
+# ponytail: some inline patterns take quadratic time on crafted lines (64
+# KB of "*a " took 14 s). Longer lines keep their text, escaped, without
+# emphasis or links; make the patterns linear if real lines get this long.
+MAX_INLINE = 2000
 
 
 def inline(text):
     """Emphasis, code and links inside one line, escaped."""
+    if len(text) > MAX_INLINE:
+        return html.escape(text)
     saved = []
 
     def keep(markup):
@@ -48,6 +54,17 @@ def inline(text):
     text = BOLD.sub(r"<strong>\1</strong>", text)
     text = ITALIC.sub(r"<em>\1</em>", text)
     return PLACEHOLDER.sub(lambda m: saved[int(m.group(1))], text)
+
+
+def heading_text(match):
+    """The heading without the optional closing #s, which need a space
+    before them ("C#" keeps its #). Done in code: a pattern for it backs
+    up for ages on long runs of spaces."""
+    text = match.group(1).rstrip()
+    without = text.rstrip("#")
+    if without != text and without[-1:].isspace():
+        return without.rstrip()
+    return text
 
 
 def to_html(markdown):
@@ -93,7 +110,7 @@ def to_html(markdown):
         if heading:
             flush()
             blocks.append(
-                f"<p><strong>{inline(heading.group(1))}</strong></p>"
+                f"<p><strong>{inline(heading_text(heading))}</strong></p>"
             )
             continue
         item = LIST_ITEM.match(line)
