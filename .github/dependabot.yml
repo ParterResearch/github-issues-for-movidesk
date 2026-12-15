@@ -1,9 +1,20 @@
-# Actions are pinned by commit SHA; Dependabot keeps the pins current.
+# Actions and the base image are pinned by commit SHA or digest;
+# Dependabot keeps the pins current.
 # The dev tools are frozen by uv.lock and only move on security updates,
 # which come from the Dependabot alerts enabled in the repository settings.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+
+  # The base image of the action, pinned by digest in the Dockerfile.
+  - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"

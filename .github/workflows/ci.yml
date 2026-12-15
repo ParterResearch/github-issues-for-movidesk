@@ -34,6 +34,28 @@ jobs:
       - name: Unit tests
         run: uv run python -m unittest discover -s tests -t .
 
+      - name: Build the action image
+        run: docker build -t movidesk-mirror .
+
+      # The image runs as nobody and must still read the event file the
+      # runner mounts. The runner also sets the working directory to the
+      # checkout of the calling repository: a json.py there must not run.
+      # The output of the run without inputs is captured, so its expected
+      # ::error:: line does not become an annotation.
+      - name: Run the action image
+        run: |
+          test "$(docker run --rm --entrypoint id movidesk-mirror -u)" != 0
+          mkdir -p "$RUNNER_TEMP/decoy"
+          echo 'raise SystemExit("decoy ran")' > "$RUNNER_TEMP/decoy/json.py"
+          if output=$(docker run --rm \
+            -v "$RUNNER_TEMP/decoy:/github/workspace:ro" \
+            --workdir /github/workspace movidesk-mirror); then exit 1; fi
+          grep -q "Missing required input: mode" <<< "$output"
+          docker run --rm \
+            -v "$(dirname "$GITHUB_EVENT_PATH"):/github/workflow:ro" \
+            --entrypoint python movidesk-mirror \
+            -c "open('/github/workflow/$(basename "$GITHUB_EVENT_PATH")').read()"
+
   gitleaks:
     runs-on: ubuntu-latest
     permissions:

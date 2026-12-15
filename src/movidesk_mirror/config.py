@@ -88,6 +88,17 @@ def language(env):
     return value
 
 
+MODES = ("push", "pull")
+
+
+def mode(env):
+    required(env, "mode")
+    value = read(env, "mode")
+    if value not in MODES:
+        raise ConfigError(f"Input mode must be push or pull, got {value!r}.")
+    return value
+
+
 def tokens(env):
     """(GitHub token, Movidesk token); both are required."""
     required(env, "github-token", "movidesk-token")

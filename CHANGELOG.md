@@ -19,12 +19,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pt-BR`) for the texts written in tickets and comments.
 - HTTP client that keeps the Movidesk token out of every error message,
   network failures included.
-
-### Security
-
-- Crafted issue text no longer stalls the Markdown converter. Lines
-  longer than 2,000 characters are kept as escaped text, without
-  formatting.
 - Pull side of the mirror: Movidesk actions become issue comments, and
   the ticket status closes or reopens the issue or the milestone. The
   `lookback-hours` input sets the window read on each run.
@@ -32,3 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   actions stay out of public issues unless a repository asks for them.
   Deleted actions never come back, and mentions in Movidesk text do not
   notify GitHub users.
+- Docker action: `action.yml` with every input, and an image built from
+  the `Dockerfile` that runs as a non-root user and never imports files
+  from the calling repository. The entrypoint masks both tokens and
+  reports missing inputs and API errors without a traceback.
+
+### Security
+
+- Crafted issue text no longer stalls the Markdown converter. Lines
+  longer than 2,000 characters are kept as escaped text, without
+  formatting.
