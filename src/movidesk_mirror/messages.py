@@ -28,6 +28,18 @@ MESSAGES = {
         "milestone_already_done": (
             "Milestone already completed on GitHub: {url}"
         ),
+        "action_comment": (
+            "**{author}** on Movidesk ({kind} on ticket #{ticket}):\n\n{quote}"
+        ),
+        "internal_action": "internal action",
+        "public_action": "public action",
+        "action": "action",
+        "issue_closed_by_ticket": (
+            "Issue closed. By ticket #{ticket} on Movidesk ({status})."
+        ),
+        "issue_reopened_by_ticket": (
+            "Issue reopened. By ticket #{ticket} on Movidesk ({status})."
+        ),
     },
     "pt-BR": {
         "ticket_link": "Ticket no Movidesk: #{ticket}",
@@ -49,6 +61,18 @@ MESSAGES = {
         "milestone_reopened": "Milestone reaberto no GitHub: {url}",
         "milestone_deleted": "Milestone apagado no GitHub: {url}",
         "milestone_already_done": "Milestone já concluído no GitHub: {url}",
+        "action_comment": (
+            "**{author}** no Movidesk ({kind} no ticket #{ticket}):\n\n{quote}"
+        ),
+        "internal_action": "ação interna",
+        "public_action": "ação pública",
+        "action": "ação",
+        "issue_closed_by_ticket": (
+            "Issue fechada. Pelo ticket #{ticket} no Movidesk ({status})."
+        ),
+        "issue_reopened_by_ticket": (
+            "Issue reaberta. Pelo ticket #{ticket} no Movidesk ({status})."
+        ),
     },
 }
 
