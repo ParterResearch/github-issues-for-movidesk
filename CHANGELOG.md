@@ -27,9 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Deleted actions never come back, and mentions in Movidesk text do not
   notify GitHub users.
 - Docker action: `action.yml` with every input, and an image built from
-  the `Dockerfile` that runs as a non-root user. The entrypoint masks
-  both tokens and reports missing inputs and API errors without a
-  traceback.
+  the `Dockerfile` that runs as a non-root user and never imports files
+  from the calling repository. The entrypoint masks both tokens and
+  reports missing inputs and API errors without a traceback.
 
 ### Security
 
