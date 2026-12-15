@@ -1,0 +1,72 @@
+name: GitHub issues for Movidesk
+description: Mirror GitHub issues and milestones into Movidesk tickets, and bring ticket actions and status back.
+author: ParterResearch
+branding:
+  icon: refresh-cw
+  color: blue
+
+# Defaults live in the code (src/movidesk_mirror/config.py); an input left
+# empty here means "use the default".
+inputs:
+  mode:
+    description: "push (GitHub events to Movidesk) or pull (Movidesk changes to GitHub)."
+    required: true
+  movidesk-token:
+    description: Movidesk API token. Always pass it from a secret.
+    required: true
+  github-token:
+    description: Token that comments on and closes issues. Keep the workflow token, so the mirror recognizes its own comments.
+    required: false
+    default: ${{ github.token }}
+  person-id:
+    description: "push: Movidesk person who opens, owns and requests the tickets."
+    required: false
+  team:
+    description: "push: owner team of the tickets."
+    required: false
+  service-id:
+    description: "push: service of regular tickets."
+    required: false
+  category:
+    description: "push: category of regular tickets. Empty leaves it to Movidesk."
+    required: false
+  urgency:
+    description: "push: urgency of regular tickets. Empty leaves it to Movidesk."
+    required: false
+  bug-label:
+    description: "push: label that turns an issue into an incident. Default: bug."
+    required: false
+  bug-service-id:
+    description: "push: service of incidents. Default: service-id."
+    required: false
+  bug-category:
+    description: "push: category of incidents. Default: category."
+    required: false
+  bug-urgency:
+    description: "push: urgency of incidents. Default: urgency."
+    required: false
+  status-new:
+    description: "push: status of new and reopened tickets. Default: Novo."
+    required: false
+  status-resolved:
+    description: "push: status of completed tickets. Default: Resolvido."
+    required: false
+  status-closed:
+    description: "push: status of tickets closed without completion. Default: Fechado."
+    required: false
+  subject-prefix:
+    description: "push: ticket subject prefix. Default: the repository name."
+    required: false
+  language:
+    description: "Language of the texts written in tickets and comments: en or pt-BR. Default: en."
+    required: false
+  lookback-hours:
+    description: "pull: window of changed tickets read on each run, in hours. Default: 48."
+    required: false
+  include-internal-actions:
+    description: "pull: also bring internal Movidesk actions to the issues. They are meant for the support team; keep false in public repositories. Default: false."
+    required: false
+
+runs:
+  using: docker
+  image: Dockerfile
