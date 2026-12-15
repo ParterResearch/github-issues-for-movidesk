@@ -1,6 +1,11 @@
 import unittest
 
-from movidesk_mirror.config import ConfigError, push_config, tokens
+from movidesk_mirror.config import (
+    ConfigError,
+    pull_config,
+    push_config,
+    tokens,
+)
 
 REQUIRED = {
     "INPUT_PERSON-ID": "111",
@@ -65,6 +70,38 @@ class PushConfigTest(unittest.TestCase):
     def test_config_unknown_language(self):
         with self.assertRaisesRegex(ConfigError, "en, pt-BR"):
             push_config({**REQUIRED, "INPUT_LANGUAGE": "fr"})
+
+
+class PullConfigTest(unittest.TestCase):
+    def test_defaults(self):
+        config = pull_config({})
+
+        self.assertEqual(config.lookback_hours, 48)
+        self.assertFalse(config.include_internal_actions)
+        self.assertEqual(config.language, "en")
+
+    def test_every_input(self):
+        config = pull_config(
+            {
+                "INPUT_LOOKBACK-HOURS": "72",
+                "INPUT_INCLUDE-INTERNAL-ACTIONS": " True ",
+                "INPUT_LANGUAGE": "pt-BR",
+            }
+        )
+
+        self.assertEqual(config.lookback_hours, 72)
+        self.assertTrue(config.include_internal_actions)
+        self.assertEqual(config.language, "pt-BR")
+
+    def test_config_flag_must_be_true_or_false(self):
+        with self.assertRaisesRegex(ConfigError, "include-internal-actions"):
+            pull_config({"INPUT_INCLUDE-INTERNAL-ACTIONS": "yes"})
+
+    def test_config_lookback_must_be_positive(self):
+        for value in ("0", "-5", "two"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ConfigError, "lookback-hours"):
+                    pull_config({"INPUT_LOOKBACK-HOURS": value})
 
 
 class TokensTest(unittest.TestCase):

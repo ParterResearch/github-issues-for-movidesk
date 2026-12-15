@@ -40,6 +40,15 @@ class PushConfig:
     language: str
 
 
+@dataclass(frozen=True)
+class PullConfig:
+    """How far back to read the tickets and which actions to bring."""
+
+    lookback_hours: int
+    include_internal_actions: bool
+    language: str
+
+
 def read(env, name, default=""):
     """The input `name`, without surrounding spaces, or `default`."""
     return env.get(f"INPUT_{name.upper()}", "").strip() or default
@@ -58,6 +67,17 @@ def number(env, name, default=None):
     if not value.isdigit():
         raise ConfigError(f"Input {name} must be a number, got {value!r}.")
     return int(value)
+
+
+def flag(env, name, default=False):
+    value = read(env, name).lower()
+    if not value:
+        return default
+    if value not in ("true", "false"):
+        raise ConfigError(
+            f"Input {name} must be true or false, got {value!r}."
+        )
+    return value == "true"
 
 
 def language(env):
@@ -96,5 +116,16 @@ def push_config(env):
         subject_prefix=read(
             env, "subject-prefix", repository.rsplit("/", 1)[-1]
         ),
+        language=language(env),
+    )
+
+
+def pull_config(env):
+    lookback_hours = number(env, "lookback-hours", 48)
+    if lookback_hours < 1:
+        raise ConfigError("Input lookback-hours must be at least 1.")
+    return PullConfig(
+        lookback_hours=lookback_hours,
+        include_internal_actions=flag(env, "include-internal-actions"),
         language=language(env),
     )
