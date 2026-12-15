@@ -171,6 +171,28 @@ class ActionsTest(unittest.TestCase):
         (comment,) = posted(github)
         self.assertIn("movidesk-action:77:3", comment)
 
+    def test_mentions_in_movidesk_text_do_not_notify(self):
+        github = FakeGitHub({9: open_issue()}, {9: linked()})
+        action = make_action(2, text="Ping @octocat\nand @@hubot.")
+        action["createdBy"]["businessName"] = "Jane @admins"
+
+        run(github, [make_ticket(actions=[action])])
+
+        (comment,) = posted(github)
+        self.assertNotRegex(comment, r"@\w")
+        self.assertIn("> Ping @\u200boctocat", comment)
+        self.assertIn("**Jane @\u200badmins**", comment)
+
+    def test_author_name_stays_on_one_line(self):
+        github = FakeGitHub({9: open_issue()}, {9: linked()})
+        action = make_action(2)
+        action["createdBy"]["businessName"] = "Jane\n\n# Heading\r\n"
+
+        run(github, [make_ticket(actions=[action])])
+
+        (comment,) = posted(github)
+        self.assertTrue(comment.startswith("**Jane # Heading** on Movidesk"))
+
     def test_two_runs_do_not_repeat_a_comment(self):
         github = FakeGitHub({9: open_issue()}, {9: linked()})
         ticket = make_ticket(actions=[make_action(2)])

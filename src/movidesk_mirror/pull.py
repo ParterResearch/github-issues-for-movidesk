@@ -65,12 +65,19 @@ def posted_actions(comments):
     return found
 
 
+def defuse(value):
+    """Movidesk text that cannot notify anyone on GitHub: a zero-width
+    space after each @ keeps the text readable and stops the mention."""
+    return value.replace("@", "@\u200b")
+
+
 def action_comment(ticket_id, action, config):
     author = (action.get("createdBy") or {}).get("businessName") or "?"
+    # One line, so a name cannot add headings or paragraphs to the comment.
+    author = defuse(" ".join(author.split()))
     kind = text(config.language, ACTION_KINDS.get(action["type"], "action"))
-    quote = "\n".join(
-        f"> {line}" for line in action["description"].strip().splitlines()
-    )
+    lines = defuse(action["description"].strip()).splitlines()
+    quote = "\n".join(f"> {line}" for line in lines)
     body = text(
         config.language,
         "action_comment",
