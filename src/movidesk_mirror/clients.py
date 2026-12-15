@@ -50,6 +50,28 @@ class GitHub:
             body={"description": description},
         )
 
+    def set_milestone_state(self, number, state):
+        self.api.request(
+            "PATCH",
+            f"{self.prefix}/milestones/{number}",
+            body={"state": state},
+        )
+
+    def issue(self, number):
+        return self.api.request("GET", f"{self.prefix}/issues/{number}")
+
+    def set_issue_state(self, number, state, reason=None):
+        body = {"state": state}
+        if reason:
+            body["state_reason"] = reason
+        self.api.request("PATCH", f"{self.prefix}/issues/{number}", body=body)
+
+    def last_reopened(self, number):
+        """When the issue was last reopened, or None."""
+        events = self._pages(f"/issues/{number}/events")
+        dates = [e["created_at"] for e in events if e["event"] == "reopened"]
+        return dates[-1] if dates else None
+
     def open_issues(self):
         found = self._pages("/issues", {"state": "open", "direction": "asc"})
         # The issues API also returns pull requests.
@@ -57,10 +79,35 @@ class GitHub:
 
 
 class Movidesk:
-    """The ticket calls: create and update."""
+    """The ticket calls: create, update and list the recent changes."""
 
     def __init__(self, api):
         self.api = api
+
+    def updated_since(self, since):
+        """Tickets changed since `since`, with actions and status history."""
+        found = []
+        while True:
+            batch = self.api.request(
+                "GET",
+                "/tickets",
+                params={
+                    "$filter": "lastUpdate ge "
+                    + since.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "$select": "id,sequence,baseStatus,status,tags",
+                    "$expand": (
+                        "actions($select=id,type,origin,description,isDeleted;"
+                        "$expand=createdBy($select=businessName)),"
+                        "statusHistories($select=status,changedDate)"
+                    ),
+                    "$orderby": "id",
+                    "$top": PAGE_SIZE,
+                    "$skip": len(found),
+                },
+            )
+            found.extend(batch)
+            if len(batch) < PAGE_SIZE:
+                return found
 
     def create(self, payload):
         return self.api.request("POST", "/tickets", body=payload)["id"]
