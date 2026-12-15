@@ -96,7 +96,7 @@ class Movidesk:
                     + since.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "$select": "id,sequence,baseStatus,status,tags",
                     "$expand": (
-                        "actions($select=id,type,origin,description;"
+                        "actions($select=id,type,origin,description,isDeleted;"
                         "$expand=createdBy($select=businessName)),"
                         "statusHistories($select=status,changedDate)"
                     ),

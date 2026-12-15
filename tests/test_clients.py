@@ -60,6 +60,7 @@ class PullCallsTest(unittest.TestCase):
         self.assertEqual(
             first_query["$filter"], ["lastUpdate ge 2026-12-10T12:00:00Z"]
         )
+        self.assertIn("description,isDeleted;", first_query["$expand"][0])
         self.assertEqual(first_query["$skip"], ["0"])
         self.assertEqual(second_query["$skip"], ["100"])
 

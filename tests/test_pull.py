@@ -213,6 +213,15 @@ class ActionsTest(unittest.TestCase):
         (comment,) = posted(github)
         self.assertIn("movidesk-action:77:2", comment)
 
+    def test_deleted_actions_are_skipped(self):
+        github = FakeGitHub({9: open_issue()}, {9: linked()})
+        deleted = {**make_action(2), "isDeleted": True}
+
+        run(github, [make_ticket(actions=[deleted, make_action(3)])])
+
+        (comment,) = posted(github)
+        self.assertIn("movidesk-action:77:3", comment)
+
     def test_empty_action_is_not_commented(self):
         github = FakeGitHub({9: open_issue()}, {9: linked()})
 

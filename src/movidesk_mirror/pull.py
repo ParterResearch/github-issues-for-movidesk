@@ -96,7 +96,7 @@ def newer_than(changed, github_time):
 
 
 def should_bring(action, config):
-    if action["origin"] == API_ORIGIN:
+    if action["origin"] == API_ORIGIN or action.get("isDeleted"):
         return False
     if not (action.get("description") or "").strip():
         return False
