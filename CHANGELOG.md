@@ -31,6 +31,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from the calling repository. The entrypoint masks both tokens and
   reports missing inputs and API errors without a traceback.
 
+### Fixed
+
+- Issues opened together in a new milestone no longer create one parent
+  ticket each: the milestone is read again before its ticket is created.
+  The workflow that calls the action should also run one event at a time,
+  with a `concurrency` group and `queue: max`.
+
 ### Security
 
 - Crafted issue text no longer stalls the Markdown converter. Lines

@@ -64,6 +64,16 @@ class FakeGitHub:
     def milestones(self):
         return self.milestone_list
 
+    def milestone(self, number):
+        """The milestone as it is now, with what the mirror wrote."""
+        found = next(
+            (m for m in self.milestone_list if m["number"] == number),
+            make_milestone(number),
+        )
+        if number in self.descriptions:
+            found = {**found, "description": self.descriptions[number]}
+        return found
+
     def set_milestone_description(self, number, description):
         self.descriptions[number] = description
 
@@ -471,6 +481,23 @@ class HandleTest(unittest.TestCase):
         self.assertEqual(
             self.movidesk.patches, [(502, {"parentTickets": [{"id": 501}]})]
         )
+
+    def test_issues_opened_together_share_the_milestone_ticket(self):
+        # Each event carries the milestone as it was when the issue was
+        # opened, before any run had written the marker.
+        github = FakeGitHub()
+        for number in (9, 10):
+            issue = make_issue(number, milestone=make_milestone())
+            self.handle("issues", {"action": "opened", "issue": issue}, github)
+
+        subjects = [payload["subject"] for payload in self.movidesk.created]
+        self.assertEqual(
+            subjects,
+            ["app: M2 · Dashboard", "app #9: File storage"]
+            + ["app #10: File storage"],
+        )
+        parents = [patch for _, patch in self.movidesk.patches]
+        self.assertEqual(parents, [{"parentTickets": [{"id": 501}]}] * 2)
 
     def test_milestoned_links_the_existing_ticket(self):
         github = FakeGitHub({9: [linked_comment(77)]})

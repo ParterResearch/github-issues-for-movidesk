@@ -43,6 +43,9 @@ class GitHub:
         found = self._pages("/milestones", {"state": "all"})
         return sorted(found, key=lambda m: m["number"])
 
+    def milestone(self, number):
+        return self.api.request("GET", f"{self.prefix}/milestones/{number}")
+
     def set_milestone_description(self, number, description):
         self.api.request(
             "PATCH",
