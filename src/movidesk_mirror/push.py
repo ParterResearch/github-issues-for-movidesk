@@ -148,8 +148,17 @@ def find_milestone_ticket(milestone):
 
 
 def ensure_milestone_ticket(milestone, github, movidesk, config):
-    """The ticket of a milestone, created if it does not have one."""
+    """The ticket of a milestone, created if it does not have one.
+
+    The event carries the milestone as it was when it happened. Another
+    run may have created the ticket since then, so the milestone is read
+    again before creating one. Two runs at the same time can still create
+    two tickets: the workflow must run one event at a time.
+    """
     ticket_id = find_milestone_ticket(milestone)
+    if ticket_id is None:
+        milestone = github.milestone(milestone["number"])
+        ticket_id = find_milestone_ticket(milestone)
     if ticket_id is None:
         ticket_id = movidesk.create(milestone_payload(milestone, config))
         description = (milestone["description"] or "").rstrip()
